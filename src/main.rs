@@ -3,35 +3,21 @@ use rand::Rng;
 use std::cmp::Ordering;
 
 fn main() {
-    println!("Guess the number!");
-
-
-    let secret_number = rand::thread_rng().gen_range(1..=100);
-    println!("the secret number is {secret_number}");
-    loop {
-        println!("Please input the guess!");
-        let mut guess = String::new();
-
-        io::stdin()
-            .read_line(&mut guess)
-            .expect("Failed to read line");
-
-        let guess: u32 = match guess.trim().parse() {
-            Ok(num) => num,
-            Err(_) => continue,
-        };
-
-        println!("You guessed: {guess}");
-       
-        match guess.cmp(&secret_number) {
-            Ordering::Less => println!("Too small"),
-            Ordering::Greater => println!("Too big!"),
-            Ordering::Equal => {
-                println!("You win!");
-                break;
-            }
-        }
-
-    }
-
+   let first = String::from("Akhil");
+   let full = first;
+   println!("{first}");
 }
+
+fn do_nothing(mut name: String) -> String {
+    name.push_str("jr");
+    name
+}
+
+/* ah so rust avoids undefined behaviour by the following rules:
+ * No manual memory mangement using free/malloc, done automatically when the owner goes out of the
+ * stack frame.
+ * BUt even after the first step, the above code doesn't help because it
+ * is accessing the deallocated heap pointer in first(push_str uses a larger allocation to put jr
+ * in there)
+ * so we come up with another rule that is anywhere where the ownership is moved, you can't use the
+ * previous owner again.
